@@ -19,11 +19,13 @@ public class EchecHotel extends RuntimeException {
 
     private final String hotel;
     private final Cause cause;
+    private final String detail;
 
     public EchecHotel(String hotel, Cause cause, String detail) {
         super(hotel + " : " + cause + (detail == null || detail.isBlank() ? "" : " (" + detail + ")"));
         this.hotel = hotel;
         this.cause = cause;
+        this.detail = detail == null ? "" : detail;
     }
 
     public String hotel() {
@@ -32,5 +34,9 @@ public class EchecHotel extends RuntimeException {
 
     public Cause cause() {
         return cause;
+    }
+
+    public String detail() {
+        return detail;
     }
 }

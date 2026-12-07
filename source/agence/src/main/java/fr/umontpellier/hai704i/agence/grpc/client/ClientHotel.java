@@ -5,6 +5,7 @@ import fr.umontpellier.hai704i.agence.configuration.ReglagesAgence.HotelConnu;
 import fr.umontpellier.hai704i.agence.metier.DemandeRecherche;
 import fr.umontpellier.hai704i.agence.metier.EchecHotel;
 import fr.umontpellier.hai704i.agence.metier.EchecHotel.Cause;
+import fr.umontpellier.hai704i.agence.metier.HotelDistant;
 import fr.umontpellier.hai704i.agence.metier.OffreHotel;
 import hai704i.hotel.contrat.v1.HotelServiceGrpc;
 import hai704i.hotel.contrat.v1.Offre;
@@ -19,7 +20,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-public final class ClientHotel implements AutoCloseable {
+public final class ClientHotel implements HotelDistant, AutoCloseable {
 
     private static final Metadata.Key<String> AGENCE_ID =
             Metadata.Key.of("x-agence-id", Metadata.ASCII_STRING_MARSHALLER);
@@ -43,10 +44,12 @@ public final class ClientHotel implements AutoCloseable {
                 .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(identite));
     }
 
+    @Override
     public String nom() {
         return nom;
     }
 
+    @Override
     public List<OffreHotel> rechercher(DemandeRecherche demande) {
         var requete = RechercherOffresRequete.newBuilder()
                 .setSejour(Sejour.newBuilder()
