@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+// Contrat d'une agence de voyage, publié pour le comparateur.
+// Indépendant du contrat de l'hôtel : le comparateur ne voit jamais hotel.proto.
+package hai704i.agence.v1;
+option java_package = "hai704i.agence.contrat.v1";
+option java_multiple_files = true;
+
+service AgenceService {
+  // Flux serveur : un événement par offre reçue d'un hôtel, ou par hôtel en échec,
+  // dans l'ordre où les hôtels répondent. Le flux se termine par OK quand tous les
+  // hôtels ont répondu ou échoué, même si certains ont échoué.
+  rpc RechercherOffres(RechercherOffresRequete) returns (stream EvenementRecherche);
+
+  rpc ConsulterOffre(ConsulterOffreRequete) returns (ConsulterOffreReponse);
+  rpc RecupererPhoto(RecupererPhotoRequete) returns (RecupererPhotoReponse);
+
+  // Rejouable : même cle_rejeu + même demande = même référence, sans doublon.
+  rpc Reserver(ReserverRequete) returns (ReserverReponse);
+}
+
+// Dates au format AAAA-MM-JJ ; le départ est exclu.
+message Sejour {
+  string arrivee = 1;
+  string depart = 2;
+  int32 personnes = 3;
+}
+
+// Identifie une offre dans l'agence : deux hôtels peuvent avoir la même offre "7".
+message ReferenceOffre {
+  string hotel = 1;   // nom de l'hôtel dans la configuration de l'agence
+  string offre = 2;   // identifiant de l'offre chez cet hôtel
+}
+
+message Offre {
+  ReferenceOffre reference = 1;
+  string nom_hotel = 2;
+  string ville = 3;
+  int32 etoiles = 4;
+  string type_chambre = 5;
+  int32 nombre_lits = 6;
+  int64 prix_total_centimes = 7;   // total du séjour, au tarif de cette agence
+}
+
+enum CauseEchec {
+  CAUSE_ECHEC_NON_PRECISEE = 0;
+  CAUSE_ECHEC_HOTEL_INJOIGNABLE = 1;
+  CAUSE_ECHEC_HOTEL_TROP_LENT = 2;
+  CAUSE_ECHEC_ACCES_REFUSE = 3;
+  CAUSE_ECHEC_DEMANDE_REFUSEE = 4;
+  CAUSE_ECHEC_ERREUR_HOTEL = 5;
+}
+
+message EchecHotel {
+  string hotel = 1;
+  CauseEchec cause = 2;
+  string detail = 3;
+}
+
+// Un événement du flux : soit une offre, soit un hôtel qui n'a pas pu répondre.
+message EvenementRecherche {
+  oneof evenement {
+    Offre offre = 1;
+    EchecHotel echec = 2;
+  }
+}
+
+message RechercherOffresRequete {
+  Sejour sejour = 1;
+  optional int64 prix_maximal_centimes = 2;   // absent = pas de plafond
+}
+
+message ConsulterOffreRequete {
+  ReferenceOffre reference = 1;
+  Sejour sejour = 2;
+}
+message ConsulterOffreReponse { Offre offre = 1; }
+
+message RecupererPhotoRequete { ReferenceOffre reference = 1; }
+message RecupererPhotoReponse {
+  bytes contenu = 1;
+  string type_media = 2;
+}
+
+message ReserverRequete {
+  ReferenceOffre reference = 1;
+  Sejour sejour = 2;
+  string nom = 3;
+  string prenom = 4;
+  string cle_rejeu = 5;   // fabriquée par le comparateur, transmise telle quelle à l'hôtel
+}
+message ReserverReponse {
+  string reference_reservation = 1;
+  bool rejeu = 2;
+}
