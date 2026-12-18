@@ -1,0 +1,105 @@
+Script démarré sur 2026-12-18 15:30:40+01:00 [COMMAND="java -jar source/comparateur/target/comparateur-1.0.0-SNAPSHOT.jar" TERM="xterm-256color" TTY="/dev/pts/1" COLUMNS="91" LINES="43"]
+=== Comparateur d'offres d'hôtels ===
+Agences interrogées : agence-a, agence-b
+Commandes : chercher | consulter N | photo N | reserver N | aide | quitter
+
+> chercher
+  Arrivée (AAAA-MM-JJ) [2027-01-10] : ^[[B^[[2~^[[B^[[H                 2027-05-01
+  Départ  (AAAA-MM-JJ) [2027-05-03] : 
+  Personnes [2] : 
+  Prix maximal du séjour en euros (vide = sans limite) : 
+
+Réponses au fil de l'eau :
+  [+  828 ms] agence-a  saint-roch   Hotel Saint-Roch, Double, 2 lit(s)  252,00 €
+  [+  829 ms] agence-b  saint-roch   Hotel Saint-Roch, Double, 2 lit(s)  294,00 €
+  [+  869 ms] agence-a  peyrou       HÃ´tel du Peyrou, Double, 2 lit(s)  216,00 €
+  [+  870 ms] agence-b  peyrou       HÃ´tel du Peyrou, Double, 2 lit(s)  252,00 €
+  [+ 2334 ms] ÉCHEC agence-b / hotel-lent : hôtel trop lent
+  [+ 2338 ms] ÉCHEC agence-a / hotel-lent : hôtel trop lent
+
+Classement par prix (4 offre(s), 2339 ms) :
+   1.   216,00 €  agence-a  peyrou       HÃ´tel du Peyrou (4*, Montpellier), Double, 2 lit(s)
+   2.   252,00 €  agence-a  saint-roch   Hotel Saint-Roch (4*, Montpellier), Double, 2 lit(s)
+   3.   252,00 €  agence-b  peyrou       HÃ´tel du Peyrou (4*, Montpellier), Double, 2 lit(s)
+   4.   294,00 €  agence-b  saint-roch   Hotel Saint-Roch (4*, Montpellier), Double, 2 lit(s)
+Résultat partiel, n'ont pas répondu :
+  - agence-b / hotel-lent : hôtel trop lent
+  - agence-a / hotel-lent : hôtel trop lent
+
+> consulter 1
+HÃ´tel du Peyrou (4*, Montpellier) via agence-a
+  chambre 7, Double, 2 lit(s)
+  du 2027-05-01 au 2027-05-03, 2 personne(s) : 216,00 €
+
+> reserver 1
+Réserver HÃ´tel du Peyrou, Double, via agence-a, pour 216,00 € ?
+  Nom : MESTI
+  Prénom : Mohamed
+Réservation confirmée : référence R-1799f72c-018b-4bcc-9bd7-a55012bc2599
+
+> chercher
+  Arrivée (AAAA-MM-JJ) [2027-01-10] : 2027-05-01
+  Départ  (AAAA-MM-JJ) [2027-05-03] : 
+  Personnes [2] : 
+  Prix maximal du séjour en euros (vide = sans limite) : 
+
+Réponses au fil de l'eau :
+  [+   13 ms] agence-a  saint-roch   Hotel Saint-Roch, Double, 2 lit(s)  252,00 €
+  [+   14 ms] agence-b  saint-roch   Hotel Saint-Roch, Double, 2 lit(s)  294,00 €
+  [+ 2008 ms] ÉCHEC agence-a / hotel-lent : hôtel trop lent
+  [+ 2008 ms] ÉCHEC agence-b / hotel-lent : hôtel trop lent
+
+Classement par prix (2 offre(s), 2009 ms) :
+   1.   252,00 €  agence-a  saint-roch   Hotel Saint-Roch (4*, Montpellier), Double, 2 lit(s)
+   2.   294,00 €  agence-b  saint-roch   Hotel Saint-Roch (4*, Montpellier), Double, 2 lit(s)
+Résultat partiel, n'ont pas répondu :
+  - agence-a / hotel-lent : hôtel trop lent
+  - agence-b / hotel-lent : hôtel trop lent
+
+> photo 2
+Photo enregistrée : /home/etudiant/Bureau/tp4 grpc/TP3_gRPC_MBARKI_MESTI/photos/agence-b-saint-roch-7.jpg (10174 octets, image/jpeg)
+
+> chercher
+  Arrivée (AAAA-MM-JJ) [2027-01-10] : 2027-03--01   01
+  Départ  (AAAA-MM-JJ) [2027-03-03] : 
+  Personnes [2] : 
+  Prix maximal du séjour en euros (vide = sans limite) : 
+
+Réponses au fil de l'eau :
+  [+    5 ms] ÉCHEC agence-b : agence injoignable
+  [+   11 ms] agence-a  saint-roch   Hotel Saint-Roch, Double, 2 lit(s)  252,00 €
+  [+ 2007 ms] ÉCHEC agence-a / hotel-lent : hôtel trop lent
+
+Classement par prix (1 offre(s), 2007 ms) :
+   1.   252,00 €  agence-a  saint-roch   Hotel Saint-Roch (4*, Montpellier), Double, 2 lit(s)
+Résultat partiel, n'ont pas répondu :
+  - agence-b : agence injoignable
+  - agence-a / hotel-lent : hôtel trop lent
+
+> ^[[A^[[A^[[B            chercher
+  Arrivée (AAAA-MM-JJ) [2027-01-10] : 2025-03-01
+  Départ  (AAAA-MM-JJ) [2025-03-03] : 
+  Personnes [2] : 
+  Prix maximal du séjour en euros (vide = sans limite) : 
+
+Réponses au fil de l'eau :
+  [+   10 ms] agence-a  saint-roch   Hotel Saint-Roch, Double, 2 lit(s)  252,00 €
+  [+   12 ms] agence-a  peyrou       HÃ´tel du Peyrou, Double, 2 lit(s)  216,00 €
+  [+  101 ms] agence-b  peyrou       HÃ´tel du Peyrou, Double, 2 lit(s)  252,00 €
+  [+  102 ms] agence-b  saint-roch   Hotel Saint-Roch, Double, 2 lit(s)  294,00 €
+  [+ 2008 ms] ÉCHEC agence-a / hotel-lent : hôtel trop lent
+  [+ 2041 ms] ÉCHEC agence-b / hotel-lent : hôtel trop lent
+
+Classement par prix (4 offre(s), 2042 ms) :
+   1.   216,00 €  agence-a  peyrou       HÃ´tel du Peyrou (4*, Montpellier), Double, 2 lit(s)
+   2.   252,00 €  agence-a  saint-roch   Hotel Saint-Roch (4*, Montpellier), Double, 2 lit(s)
+   3.   252,00 €  agence-b  peyrou       HÃ´tel du Peyrou (4*, Montpellier), Double, 2 lit(s)
+   4.   294,00 €  agence-b  saint-roch   Hotel Saint-Roch (4*, Montpellier), Double, 2 lit(s)
+Résultat partiel, n'ont pas répondu :
+  - agence-a / hotel-lent : hôtel trop lent
+  - agence-b / hotel-lent : hôtel trop lent
+
+> quitter
+Au revoir.
+
+Script terminé sur 2026-12-18 15:33:40+01:00 [COMMAND_EXIT_CODE="0"]

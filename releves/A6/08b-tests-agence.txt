@@ -1,0 +1,58 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< fr.umontpellier.hai704i:agence >-------------------
+[INFO] Building agence 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ agence ---
+[INFO] Deleting /home/etudiant/Bureau/tp4 grpc/TP3_gRPC_MBARKI_MESTI/source/agence/target
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ agence ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ agence ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 22 source files with javac [debug parameters release 17] to target/classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ agence ---
+[INFO] skip non existing resourceDirectory /home/etudiant/Bureau/tp4 grpc/TP3_gRPC_MBARKI_MESTI/source/agence/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ agence ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug parameters release 17] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ agence ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running fr.umontpellier.hai704i.agence.metier.ServiceRechercheTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in fr.umontpellier.hai704i.agence.metier.ServiceRechercheTest
+[INFO] Running fr.umontpellier.hai704i.agence.grpc.serveur.AgenceGrpcTest
+15:34:14.396 [pool-5-thread-3] INFO fr.umontpellier.hai704i.agence.grpc.serveur.AgenceGrpc -- Recherche : envoyé rapide offre 7
+15:34:14.404 [pool-5-thread-2] INFO fr.umontpellier.hai704i.agence.grpc.serveur.AgenceGrpc -- Recherche : envoyé arrete INJOIGNABLE
+15:34:14.792 [pool-5-thread-1] INFO fr.umontpellier.hai704i.agence.grpc.serveur.AgenceGrpc -- Recherche : envoyé lent offre 7
+15:34:14.793 [main] INFO fr.umontpellier.hai704i.agence.grpc.serveur.AgenceGrpc -- Recherche : terminée, 3 événement(s) envoyé(s)
+15:34:14.803 [main] INFO fr.umontpellier.hai704i.agence.grpc.serveur.AgenceGrpc -- Réservation 7 chez rapide : référence REF-rapide-cle-du-comparateur-42
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.551 s -- in fr.umontpellier.hai704i.agence.grpc.serveur.AgenceGrpcTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ agence ---
+[INFO] Building jar: /home/etudiant/Bureau/tp4 grpc/TP3_gRPC_MBARKI_MESTI/source/agence/target/agence-1.0.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:4.1.3:repackage (repackage) @ agence ---
+[INFO] Replacing main artifact /home/etudiant/Bureau/tp4 grpc/TP3_gRPC_MBARKI_MESTI/source/agence/target/agence-1.0.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /home/etudiant/Bureau/tp4 grpc/TP3_gRPC_MBARKI_MESTI/source/agence/target/agence-1.0.0-SNAPSHOT.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.910 s
+[INFO] Finished at: 2026-12-18T15:34:15+01:00
+[INFO] ------------------------------------------------------------------------

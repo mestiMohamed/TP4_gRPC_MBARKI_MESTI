@@ -1,0 +1,5 @@
+LISTEN 0      4096                    *:9102             *:*    users:(("java",pid=109696,fd=67))    
+LISTEN 0      4096                    *:9103             *:*    users:(("java",pid=109760,fd=67))    
+LISTEN 0      4096                    *:9101             *:*    users:(("java",pid=109635,fd=67))    
+LISTEN 0      4096                    *:9202             *:*    users:(("java",pid=110124,fd=66))    
+LISTEN 0      4096                    *:9201             *:*    users:(("java",pid=109818,fd=66))    
