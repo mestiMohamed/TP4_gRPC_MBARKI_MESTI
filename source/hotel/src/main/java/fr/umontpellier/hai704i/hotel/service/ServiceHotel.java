@@ -11,6 +11,8 @@ import fr.umontpellier.hai704i.hotel.domaine.Reservation;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 
@@ -20,6 +22,7 @@ import static fr.umontpellier.hai704i.hotel.domaine.RefusReservation.Motif.*;
 
 @Service
 public class ServiceHotel {
+    private static final ZoneId ZONE_HOTEL = ZoneId.of("Europe/Paris");
     private final ReglagesHotel reglages;
     private final DepotReservations depot;
 
@@ -30,6 +33,7 @@ public class ServiceHotel {
 
     public synchronized List<OffreTarifee> rechercher(Partenaire agence, PeriodeSejour periode, int personnes,
                                                      Long plafondCentimes) {
+        validerArrivee(periode);
         if (personnes < 1 || plafondCentimes != null && plafondCentimes < 0) {
             throw RefusReservation.invalide("Nombre de personnes ou prix maximal invalide.");
         }
@@ -41,6 +45,7 @@ public class ServiceHotel {
     }
 
     public OffreTarifee consulter(Partenaire agence, String id, PeriodeSejour periode, int personnes) {
+        validerArrivee(periode);
         Chambre chambre = chambre(id);
         validerCapacite(chambre, personnes);
         return tarifer(agence, chambre, periode);
@@ -66,6 +71,8 @@ public class ServiceHotel {
             }
             return new Creation(premiere.reference(), true);
         }
+        // Une demande déjà enregistrée reste rejouable après la date d'arrivée.
+        validerArrivee(demande.periode());
         Chambre chambre = chambre(demande.offreId());
         validerCapacite(chambre, demande.personnes());
         if (!disponible(chambre, demande.periode())) {
@@ -82,6 +89,12 @@ public class ServiceHotel {
     private boolean disponible(Chambre chambre, PeriodeSejour periode) {
         return depot.parOffre(chambre.id()).stream()
                 .noneMatch(r -> r.statut() == Reservation.Statut.CONFIRMEE && r.periode().chevauche(periode));
+    }
+
+    private static void validerArrivee(PeriodeSejour periode) {
+        if (periode.arrivee().isBefore(LocalDate.now(ZONE_HOTEL))) {
+            throw RefusReservation.invalide("La date d'arrivée est passée.");
+        }
     }
 
     private static void validerCapacite(Chambre chambre, int personnes) {

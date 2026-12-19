@@ -34,6 +34,7 @@ message Offre {
   string type_chambre = 3;
   int32 nombre_lits = 4;
   int64 prix_total_centimes = 5;
+  bool petit_dejeuner_inclus = 6;
 }
 
 message RechercherOffresRequete {

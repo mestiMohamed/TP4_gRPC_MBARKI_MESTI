@@ -89,7 +89,8 @@ public final class HotelGrpc extends HotelServiceGrpc.HotelServiceImplBase {
     private Offre offre(OffreTarifee offre) {
         var chambre = offre.chambre();
         return Offre.newBuilder().setId(chambre.id()).setHotel(hotel).setTypeChambre(chambre.type())
-                .setNombreLits(chambre.lits()).setPrixTotalCentimes(offre.prixTotalCentimes()).build();
+                .setNombreLits(chambre.lits()).setPrixTotalCentimes(offre.prixTotalCentimes())
+                .setPetitDejeunerInclus(chambre.petitDejeunerInclus()).build();
     }
 
     private static PeriodeSejour periode(boolean presente, Sejour sejour) {

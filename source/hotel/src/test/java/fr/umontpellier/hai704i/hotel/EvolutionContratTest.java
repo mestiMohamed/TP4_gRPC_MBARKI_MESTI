@@ -14,24 +14,20 @@ class EvolutionContratTest {
 
     @Test
     void ajoutConserveLePrixEtResteInconnuDuLecteurAncien() throws Exception {
-        var nouveau = variante(5, TYPE_INT64, true);
-        var offre = DynamicMessage.newBuilder(nouveau)
-                .setField(nouveau.findFieldByName("id"), "7")
-                .setField(nouveau.findFieldByName("prix_total_centimes"), PRIX)
-                .setField(nouveau.findFieldByName("petit_dejeuner_inclus"), true).build();
-
-        Offre ancienne = Offre.parseFrom(offre.toByteArray());
-        assertEquals("7", ancienne.getId());
-        assertEquals(PRIX, ancienne.getPrixTotalCentimes());
+        var offre = Offre.newBuilder().setId("7").setPrixTotalCentimes(PRIX)
+                .setPetitDejeunerInclus(true).build();
+        var ancien = variante(5, TYPE_INT64);
+        var ancienne = DynamicMessage.parseFrom(ancien, offre.toByteArray());
+        assertEquals("7", ancienne.getField(ancien.findFieldByName("id")));
+        assertEquals(PRIX, ancienne.getField(ancien.findFieldByName("prix_total_centimes")));
         assertNull(ancienne.getDescriptorForType().findFieldByName("petit_dejeuner_inclus"));
         assertTrue(ancienne.getUnknownFields().hasField(6));
-        assertEquals(true, DynamicMessage.parseFrom(nouveau, ancienne.toByteArray())
-                .getField(nouveau.findFieldByNumber(6)));
+        assertTrue(Offre.parseFrom(ancienne.toByteArray()).getPetitDejeunerInclus());
     }
 
     @Test
     void renumerotationPeutFaireDisparaitreUnPrixSansErreur() throws Exception {
-        var nouveau = variante(15, TYPE_INT64, false);
+        var nouveau = variante(15, TYPE_INT64);
         var offre = DynamicMessage.newBuilder(nouveau)
                 .setField(nouveau.findFieldByNumber(15), PRIX).build();
         var lue = Offre.parseFrom(offre.toByteArray());
@@ -41,7 +37,7 @@ class EvolutionContratTest {
 
     @Test
     void changementDeTypePeutFaireDisparaitreUnPrixSansErreur() throws Exception {
-        var nouveau = variante(5, TYPE_STRING, false);
+        var nouveau = variante(5, TYPE_STRING);
         var offre = DynamicMessage.newBuilder(nouveau)
                 .setField(nouveau.findFieldByNumber(5), "21600").build();
         var lue = Offre.parseFrom(offre.toByteArray());
@@ -49,17 +45,14 @@ class EvolutionContratTest {
         assertTrue(lue.getUnknownFields().hasField(5));
     }
 
-    private static Descriptors.Descriptor variante(int numeroPrix, FieldDescriptorProto.Type typePrix,
-                                                    boolean ajouterPetitDejeuner) throws Exception {
+    private static Descriptors.Descriptor variante(int numeroPrix, FieldDescriptorProto.Type typePrix) throws Exception {
         var original = Offre.getDescriptor();
         var fichier = original.getFile().toProto().toBuilder();
         var offre = fichier.getMessageTypeBuilder(original.getIndex());
         var prix = original.findFieldByName("prix_total_centimes");
         offre.getFieldBuilder(prix.getIndex()).setNumber(numeroPrix).setType(typePrix);
-        if (ajouterPetitDejeuner) {
-            offre.addField(FieldDescriptorProto.newBuilder().setName("petit_dejeuner_inclus")
-                    .setNumber(6).setType(TYPE_BOOL));
-        }
+        // Reproduire le schéma initial, puis tester séparément chaque rupture du champ prix.
+        offre.removeField(original.findFieldByName("petit_dejeuner_inclus").getIndex());
         return Descriptors.FileDescriptor.buildFrom(fichier.build(), new Descriptors.FileDescriptor[0])
                 .findMessageTypeByName("Offre");
     }

@@ -28,7 +28,7 @@ public record ReglagesHotel(String id, String nom, String pays, String ville, St
         }
     }
 
-    public record Chambre(String id, String type, int lits, long prixBaseCentimes) {
+    public record Chambre(String id, String type, int lits, long prixBaseCentimes, boolean petitDejeunerInclus) {
         public Chambre {
             id = texte(id);
             type = texte(type);

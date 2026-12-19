@@ -20,6 +20,8 @@ import org.springframework.context.ConfigurableApplicationContext;
 import javax.imageio.ImageIO;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -27,8 +29,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HotelIntegrationTest {
     @TempDir Path temporaire;
-    private static final Sejour SEJOUR = Sejour.newBuilder().setArrivee("2027-01-10")
-            .setDepart("2027-01-12").setPersonnes(2).build();
+    private static final LocalDate ARRIVEE = LocalDate.now(ZoneId.of("Europe/Paris")).plusDays(30);
+    private static final Sejour SEJOUR = Sejour.newBuilder().setArrivee(ARRIVEE.toString())
+            .setDepart(ARRIVEE.plusDays(2).toString()).setPersonnes(2).build();
     private static final RechercherOffresRequete RECHERCHE =
             RechercherOffresRequete.newBuilder().setSejour(SEJOUR).build();
 
@@ -41,7 +44,15 @@ class HotelIntegrationTest {
             verifierReflexion(b);
             var atlas = a.stub("agence-a", "demo-agence-a");
             var zenith = a.stub("agence-b", "demo-agence-b");
-            assertEquals(21600, atlas.rechercherOffres(RECHERCHE).getOffres(0).getPrixTotalCentimes());
+            var doublePeyrou = atlas.rechercherOffres(RECHERCHE).getOffres(0);
+            assertEquals("Hôtel du Peyrou", doublePeyrou.getHotel().getNom());
+            assertTrue(doublePeyrou.getPetitDejeunerInclus());
+            assertEquals(21600, doublePeyrou.getPrixTotalCentimes());
+            assertEquals(1, atlas.rechercherOffres(RECHERCHE.toBuilder()
+                    .setPrixMaximalCentimes(21600).build()).getOffresCount());
+            var simple = ConsulterOffreRequete.newBuilder().setOffreId("1")
+                    .setSejour(SEJOUR.toBuilder().setPersonnes(1)).build();
+            assertFalse(atlas.consulterOffre(simple).getOffre().getPetitDejeunerInclus());
             assertEquals(25200, zenith.rechercherOffres(RECHERCHE).getOffres(0).getPrixTotalCentimes());
             var offreRoch = b.stub("agence-a", "demo-agence-a").rechercherOffres(RECHERCHE).getOffres(0);
             assertEquals("roch", offreRoch.getHotel().getId());
@@ -51,7 +62,7 @@ class HotelIntegrationTest {
             statut(Status.Code.DEADLINE_EXCEEDED, () -> b.stub("agence-a", "demo-agence-a")
                     .withDeadlineAfter(25, TimeUnit.MILLISECONDS).rechercherOffres(RECHERCHE));
             var detail = ConsulterOffreRequete.newBuilder().setOffreId("7").setSejour(SEJOUR);
-            assertEquals("7", atlas.consulterOffre(detail.build()).getOffre().getId());
+            assertEquals(doublePeyrou, atlas.consulterOffre(detail.build()).getOffre());
             statut(Status.Code.NOT_FOUND, () -> atlas.consulterOffre(detail.setOffreId("absente").build()));
             var photo = atlas.recupererPhoto(RecupererPhotoRequete.newBuilder().setOffreId("7").build());
             assertEquals("image/jpeg", photo.getTypeMedia());
@@ -71,7 +82,9 @@ class HotelIntegrationTest {
             statut(Status.Code.UNAUTHENTICATED, () -> client.stub("inconnue", "incorrect").reserver(demande));
             statut(Status.Code.PERMISSION_DENIED, () -> client.stub("agence-lecture", "demo-lecture").reserver(demande));
             statut(Status.Code.INVALID_ARGUMENT, () -> a.reserver(demande.toBuilder()
-                    .setSejour(SEJOUR.toBuilder().setDepart("2027-01-09")).build()));
+                    .setSejour(SEJOUR.toBuilder().setDepart(ARRIVEE.minusDays(1).toString())).build()));
+            statut(Status.Code.INVALID_ARGUMENT, () -> a.reserver(demande.toBuilder()
+                    .setSejour(SEJOUR.toBuilder().setPersonnes(3)).build()));
             statut(Status.Code.NOT_FOUND, () -> a.reserver(demande.toBuilder().setOffreId("absente").build()));
             assertEquals(0, lignes(hotel));
             var premiere = a.reserver(demande);
@@ -93,16 +106,63 @@ class HotelIntegrationTest {
             assertTrue(apres.getRejeu());
             assertEquals(1, lignes(hotel));
             var adjacent = demande.toBuilder().setCleRejeu("sejour-adjacent").setSejour(
-                    SEJOUR.toBuilder().setArrivee("2027-01-12").setDepart("2027-01-13")).build();
+                    SEJOUR.toBuilder().setArrivee(SEJOUR.getDepart())
+                            .setDepart(ARRIVEE.plusDays(3).toString())).build();
             assertFalse(a.reserver(adjacent).getRejeu());
             assertEquals(2, lignes(hotel));
+        }
+    }
+
+    @Test
+    void refuserLesDatesPasseesSansEcriture() throws Exception {
+        try (var hotel = hotel("passe", 0, 12000); var client = new Client(hotel)) {
+            var agence = client.stub("agence-a", "demo-agence-a");
+            var passe = SEJOUR.toBuilder().setArrivee("2025-01-01").setDepart("2025-01-03").build();
+            statut(Status.Code.INVALID_ARGUMENT, () -> agence.rechercherOffres(
+                    RECHERCHE.toBuilder().setSejour(passe).build()));
+            statut(Status.Code.INVALID_ARGUMENT, () -> agence.consulterOffre(
+                    ConsulterOffreRequete.newBuilder().setOffreId("7").setSejour(passe).build()));
+            statut(Status.Code.INVALID_ARGUMENT, () -> agence.reserver(
+                    reservation("passe").toBuilder().setSejour(passe).build()));
+            assertEquals(0, lignes(hotel));
+        }
+    }
+
+    @Test
+    void reservationsConcurrentesSurLaMemeChambre() throws Exception {
+        try (var hotel = hotel("concurrence", 0, 12000); var client = new Client(hotel)) {
+            var agence = client.stub("agence-a", "demo-agence-a");
+            var depart = new java.util.concurrent.CountDownLatch(1);
+            var groupe = java.util.concurrent.Executors.newFixedThreadPool(2);
+            try {
+                var appels = new java.util.ArrayList<java.util.concurrent.Future<Status.Code>>();
+                for (String cle : java.util.List.of("premiere", "seconde")) {
+                    appels.add(groupe.submit(() -> {
+                        depart.await();
+                        try {
+                            agence.reserver(reservation(cle));
+                            return Status.Code.OK;
+                        } catch (StatusRuntimeException refus) {
+                            return refus.getStatus().getCode();
+                        }
+                    }));
+                }
+                depart.countDown();
+                var resultats = java.util.List.of(appels.get(0).get(25, TimeUnit.SECONDS),
+                        appels.get(1).get(25, TimeUnit.SECONDS));
+                assertTrue(resultats.contains(Status.Code.OK));
+                assertTrue(resultats.contains(Status.Code.FAILED_PRECONDITION));
+                assertEquals(1, lignes(hotel));
+            } finally {
+                groupe.shutdownNow();
+            }
         }
     }
 
     private ConfigurableApplicationContext hotel(String id, long attente, long prixDouble) {
         String base = temporaire.resolve(id).toAbsolutePath().toString().replace('\\', '/');
         return new SpringApplicationBuilder(HotelApplication.class).registerShutdownHook(false).run(
-                "--hotel.port=0", "--hotel.id=" + id, "--hotel.nom=Hôtel " + id,
+                "--hotel.port=0", "--hotel.id=" + id,
                 "--hotel.latence-ms=" + attente, "--hotel.prix-double-centimes=" + prixDouble,
                 "--spring.datasource.url=jdbc:h2:file:" + base,
                 "--spring.main.banner-mode=off", "--logging.level.root=warn");
