@@ -21,13 +21,17 @@ java -jar target/hotel-1.0.0-SNAPSHOT.jar
 java -jar target/hotel-1.0.0-SNAPSHOT.jar --hotel.id=saint-roch --hotel.nom="Hôtel Saint-Roch" --hotel.rue="rue de la République" --hotel.port=9102 --hotel.prix-double-centimes=14000
 ```
 
-Pour simuler la latence des recherches sur un troisième hôtel, démarrer une troisième instance avec un autre identifiant, `--hotel.port=9103` et `--hotel.latence-ms=1500`. L'hôtel arrêté est un processus que l'on arrête ou que l'on laisse éteint. Arrêt dans chaque terminal avec Ctrl+C. Chaque instance conserve ses réservations dans `jdbc:h2:file:./donnees/<identifiant>`, relatif au dossier de lancement.
+Pour simuler la latence des recherches sur un troisième hôtel, démarrer une troisième instance avec un autre identifiant, `--hotel.port=9103` et `--hotel.latence-ms=3000`. Ce délai dépasse la deadline de recherche de l'agence (2 secondes). L'hôtel arrêté est un processus que l'on arrête ou que l'on laisse éteint. Arrêt dans chaque terminal avec Ctrl+C. Chaque instance conserve ses réservations dans `jdbc:h2:file:./donnees/<identifiant>`, relatif au dossier de lancement.
+
+Avant le scénario de panne, exécuter une première recherche sur les hôtels normaux. Sur une machine chargée, l'initialisation du premier appel peut dépasser la deadline côté agence. Rejouer la recherche et vérifier que seuls les hôtels volontairement lents ou arrêtés apparaissent en échec.
 
 ## Essai Postman
 
 Connecter Postman en gRPC sur `localhost:9101` avec TLS désactivé et sélectionner la définition par réflexion. Pour les appels métier, ajouter les métadonnées `x-agence-id` et `x-agence-secret`. Les valeurs publiques de démonstration sont `agence-a` / `demo-agence-a`, `agence-b` / `demo-agence-b` et `agence-lecture` / `demo-lecture`. Pour montrer le refus d'une agence connue sans droit de réserver, utiliser cette dernière. Utiliser uniquement des identités et secrets factices.
 
 Corps pour `RechercherOffres` :
+
+Choisir un séjour libre dont l'arrivée est aujourd'hui ou plus tard. Remplacer les dates de l'exemple au besoin.
 
 ```json
 {"sejour":{"arrivee":"2027-01-10","depart":"2027-01-12","personnes":2}}

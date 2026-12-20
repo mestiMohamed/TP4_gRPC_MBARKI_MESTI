@@ -13,5 +13,9 @@ Les résultats ci-dessous ont été vérifiés avec le stub Java gRPC sur TCP et
 | Autre clé pour les mêmes nuits déjà réservées | `FAILED_PRECONDITION`. |
 | Fermeture et relance du contexte hôtel sur la même base H2 | Même référence et clé reconnue. Une seule réservation avant le test du séjour adjacent. |
 | Séjour qui commence à la date de départ du précédent | Une nouvelle réservation est acceptée. |
+| Recherche, consultation ou nouvelle réservation avec une arrivée passée | `INVALID_ARGUMENT`, sans écriture de réservation. |
+| Deux demandes simultanées pour les mêmes nuits, avec deux clés distinctes | Un succès, un `FAILED_PRECONDITION` et une seule ligne dans H2. |
+
+Les deux captures de Mohamed montrent la chambre `7` au tarif de [l'agence A](Capture%20d’écran%20du%202026-12-07%2013-46-28.png) et de [l'agence B](Capture%20d’écran%20du%202026-12-07%2013-46-38.png). Elles ont été prises avant la correction de l'encodage du nom de l'hôtel.
 
 Contrôle manuel dans Postman : le service `hai704i.hotel.v1.HotelService` et ses quatre méthodes ont été découverts par réflexion. Un appel de recherche sans métadonnées a affiché `16 UNAUTHENTICATED` et le message « Identité ou secret partenaire invalide. » Les captures finales restent à prendre sur le scénario du README.
