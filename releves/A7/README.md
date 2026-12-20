@@ -1,13 +1,26 @@
-# A7 — Préparation de l'expérience
+# A7 — Compatibilité de l’ancienne agence avec le nouvel hôtel
 
-Le contrat compilé avant A7 reste la référence pour construire l'agence de Mohamed. Conserver un artefact exécutable de cette agence qui embarque ou charge bien les anciennes classes Protobuf. Noter le commit du contrat utilisé et les commandes de démarrage.
+Le [contrat avant A7](hotel-avant-A7.proto.txt) correspond à A1. Le nouvel hôtel ajoute le champ `bool petit_dejeuner_inclus = 6` à `Offre`. La chambre double 7 inclut le petit déjeuner et la chambre simple 1 conserve la valeur `false`. Le stub actuel a vérifié ces deux valeurs.
 
-Empreinte SHA-256 du contrat testé avant A7 : `90865148C1FFE703D9DE7D44A1379C4453499EF495DE858FBD66FC85C7F61BA0`.
+L’agence historique a été construite depuis le commit `c202ca8` avec le contrat initial. Le même exécutable a servi aux essais avant et après l’évolution de l’hôtel. Le test final utilise le code hôtel du commit `c211161`, une base H2 vierge et un port local alloué dynamiquement.
 
-Modification proposée lorsque cet artefact est disponible : ajouter `bool petit_dejeuner_inclus = 6;` à `Offre`, renseigner `true` sur une offre de démonstration côté hôtel, puis reconstruire seulement le contrat et l'hôtel. Interroger le nouvel hôtel avec l'agence déjà construite. Relever l'offre côté nouvel hôtel, le résultat obtenu côté agence et la commande ou le nom du JAR de l'agence utilisée. L'ancienne agence doit lire les champs connus. Elle ne dispose d'aucun accesseur pour le nouveau champ.
+| Serveur interrogé par l’agence historique | Offre | Prix total | Incidents |
+|---|---:|---:|---:|
+| Hôtel avec le contrat initial | 7 | 21 600 centimes | 0 |
+| Hôtel A7 | 7 | 21 600 centimes | 0 |
 
-`EvolutionContratTest` construit trois variantes en mémoire et les lit avec la classe `Offre` initiale. Il vérifie l'ajout du champ 6, le passage du numéro du prix de 5 à 15 et le passage du prix d'un entier à une chaîne. Les deux modifications incompatibles peuvent laisser le client lire un prix à zéro sans exception. L'essai avec l'agence réelle reste un relevé distinct.
+L’ancienne agence continue de lire les champs connus. Elle ignore le champ 6 à l’affichage. Voir le [relevé côté agence](02-ancienne-agence-nouvel-hotel.txt) et les [empreintes vérifiées](03-empreintes.txt).
 
-Les trois tests automatisés passent avec la classe engendrée du contrat initial. Dans le cas compatible, l'ancien lecteur voit toujours 21 600 centimes. Le champ 6 reste dans ses champs inconnus et réapparaît si le message est relu avec le descripteur étendu. Les deux autres variantes ont produit un prix lu à zéro sans exception.
+## Reproduire l’essai
 
-Pour les prochaines évolutions, conserver les numéros et les types publiés, introduire les nouvelles données à des numéros libres et réserver les anciens noms et numéros lors d'un retrait.
+Construire le contrat et l’hôtel avec les commandes du [README hôtel](../../source/hotel/README.md), puis lancer l’hôtel sur le port 9101. Dans le dossier contenant l’ancien exécutable, lancer celle-ci avec son propre contrat embarqué.
+
+```powershell
+java -jar agence-ancien-contrat.jar '--agence.hotels[0].nom=peyrou' '--agence.hotels[0].cible=localhost:9101'
+```
+
+Cette version de l’agence recherche du 10 au 12 janvier 2027 pour deux personnes. Pour reproduire son résultat avec ce binaire, les dates doivent être valides et libres.
+
+## Changements incompatibles
+
+`EvolutionContratTest` confirme qu’un ancien descripteur conserve le prix à 21 600 centimes et voit le champ 6 comme inconnu. Dans deux variantes séparées, renuméroter le champ prix de 5 à 15 ou remplacer son type entier par une chaîne donne un prix lu à zéro sans exception. Lors des prochaines évolutions, conserver les numéros et types publiés, introduire les champs à des numéros libres et réserver les anciens noms et numéros retirés.

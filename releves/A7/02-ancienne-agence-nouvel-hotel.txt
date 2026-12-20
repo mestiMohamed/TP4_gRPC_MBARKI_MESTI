@@ -1,0 +1,5 @@
+Extrait du journal de l’agence c202ca8 contre l’hôtel final c211161.
+Préfixes des loggers et champ du nom de l’hôtel omis. Les accents du journal console ont été rétablis.
+
+2026-12-20T15:11:04.144+01:00  Deuxième recherche en 1622 ms : 1 offre(s), 0 incident(s), complète : true
+2026-12-20T15:11:04.145+01:00  OffreHotel[hotel=peyrou, offreId=7, …, lits=2, prixTotalCentimes=21600]
